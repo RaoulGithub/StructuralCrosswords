@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>November 2026</title>
+<title>SE Careers Crossword Puzzle - December 2026</title>
 <style>
   :root{--bg:#f6f5f1;--ink:#1d2330;--mut:#6b7280;--line:#c9c5b8;--cell:#fff;--word:#dbe7ff;--act:#ffe08a;--ok:#1f7a45;--bad:#b3261e;--blk:#1d2330}
   *{box-sizing:border-box}
@@ -57,15 +57,14 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>November 2026</h1>
-  <!-- <p class="sub">Structural analysis · November 2026</p> -->
+  <h1>SE Careers Structural Crossword Puzzle</h1>
+  <p class="sub">Static Analysis · December 2026</p>
   <div class="bar">
     <span id="timer" aria-live="off">00:00</span>
     <button id="check">Check</button>
-    <button id="hint">Reveal letter (+15s)</button>
+    <button id="hint">Reveal letter (+10s)</button>
     <button id="reveal">Reveal all</button>
     <button id="clear">Restart</button>
-    <button id="invite">Share..</button>
   </div>
   <div class="cur-clue" id="cur"></div>
   <div class="stage">
@@ -78,7 +77,7 @@
     </div>
     <div id="overlay">
       <div>
-        <p>The clock starts when you press Start<br>and stops when the last letter is correct.</p>
+        <p>The clock starts when you press Start<br>and stops when the last letter is correct.<br>Revealed letters add 10s. Restarting mid-puzzle adds 30s to your next try.</p>
         <button class="go" id="start">Start</button>
       </div>
     </div>
@@ -88,7 +87,7 @@
     <h3 id="resTitle"></h3>
     <p id="resSub"></p>
     <div class="row">
-      <button id="shareRes">Share Results</button>
+      <button id="shareRes">Share Results &amp; Invite Others</button>
       <span id="copied"></span>
     </div>
   </div>
@@ -97,8 +96,8 @@
 <script>
 const SOL=['.C..ARM..','LOAD.O...','.U...LINK','.PIN.L.O.','.L...E.D.','VECTOR.E.','...I.....','MOMENT...'];
 const CL={
- A:{2:'Perpendicular distance from a force to a point, as in "moment ___" (3)',4:'Force applied to a structure, such as dead or live (4)',5:'Displacement constraint between two nodes as in "rigid ____" (4)',7:'Support type that allows rotation but not translation (3)',8:'Quantity with both magnitude and direction (6)',10:'Force × perpendicular distance (6)'},
- D:{1:'Pair of equal, opposite, non-collinear forces (6)',3:'Support that allows horizontal movement but resists vertical movement (6)',6:'Joint in a truss where members meet (4)',9:'Structural member that primarily resists axial tension (typically oppose a strut) (3)'}
+ A:{2:'Perpendicular distance from a force to a point, as in "moment ___" (3)',4:'Force applied to a structure, such as dead or live (4)',5:'Constraint between two nodes as in "rigid-____" (4)',7:'Support type that allows rotation but not translation (3)',8:'Quantity with both magnitude and direction (6)',10:'Force × perpendicular distance (6)'},
+ D:{1:'Pair of equal, opposite, non-collinear forces (6)',3:'Support that allows horizontal movement but resists vertical movement (6)',6:'Joint in a truss where members meet (4)',9:'Element that carries primarily tension (typically opposed by a strut) (3)'}
 };
 const H=SOL.length,W=SOL[0].length;
 const L=(r,c)=>r>=0&&c>=0&&r<H&&c<W&&SOL[r][c]!=='.';
@@ -214,12 +213,12 @@ function finishCheck(){
 const URL_PUZZLE='https://www.secareers.us/structural-crossword-statics/';
 const timerEl=document.getElementById('timer'),game=document.getElementById('game'),overlay=document.getElementById('overlay');
 const result=document.getElementById('result'),fallback=document.getElementById('fallback'),copiedEl=document.getElementById('copied');
-let t0=0,penalty=0,tick=null,running=false,finalMs=0;
+let t0=0,penalty=0,carry=0,tick=null,running=false,finalMs=0;
 const elapsed=()=>Date.now()-t0+penalty;
 function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function stopTimer(){clearInterval(tick);tick=null;running=false;}
 function startGame(){
-  penalty=0;t0=Date.now();running=true;
+  penalty=carry;carry=0;t0=Date.now();running=true;
   overlay.hidden=true;game.inert=false;result.hidden=true;fallback.hidden=true;
   timerEl.className='run';timerEl.textContent='00:00';
   tick=setInterval(()=>{timerEl.textContent=fmt(elapsed());},250);
@@ -238,39 +237,20 @@ async function copyText(text){
   try{await navigator.clipboard.writeText(text);copiedEl.textContent='Copied!';setTimeout(()=>{copiedEl.textContent='';},2500);}
   catch(e){fallback.value=text;fallback.hidden=false;fallback.focus();fallback.select();copiedEl.textContent='Press Ctrl/Cmd+C to copy';}
 }
-const resultText=()=>`I solved the SE Careers Crossword (STATICS Nov 2026) in ${fmt(finalMs)}! Can you beat my time? ${URL_PUZZLE}`;
-const inviteText=()=>`Try this crossword about STATIC ANALYSIS terms. Press Start and see how fast you can solve it: ${URL_PUZZLE}`;
+const PUZZLE_SUBJECT='Statics';
+const resultText=()=>`I just solved the SE Careers December Crossword Puzzle (${PUZZLE_SUBJECT}) in ${fmt(finalMs)}!\n\nThink you can beat my time? Give it a try here: ${URL_PUZZLE}`;
 document.getElementById('start').onclick=startGame;
-const PUZZLE_SUBJECT='STATICS';
 const mailSubject=()=>`SE Careers Crossword Puzzle - ${new Date().toLocaleString('en-US',{month:'long'})} - ${PUZZLE_SUBJECT}`;
-document.getElementById('shareRes').onclick=async()=>{
-  const subject=mailSubject(),body=resultText();
+document.getElementById('shareRes').onclick=()=>mailOut(resultText());
+async function mailOut(body){
+  const subject=mailSubject();
   await copyText(body);
   fallback.value=`Subject: ${subject}\n\n${body}`;fallback.hidden=false;
-  copiedEl.textContent='Attempting to opening your email app. If nothing opens, paste the text below into a new email.';
+  copiedEl.textContent='Opening your email app. If nothing opens, paste the text below into a new email.';
   const a=document.createElement('a');
   a.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   document.body.appendChild(a);a.click();a.remove();
-};
-<!--
-  document.getElementById('invite').onclick=async()=>{
-  const b=document.getElementById('invite');
-  try{await navigator.clipboard.writeText(inviteText());const o=b.textContent;b.textContent='Invitation copied!';setTimeout(()=>{b.textContent=o;},2000);}
-  catch(e){msg.className='';msg.textContent='Could not copy automatically. Share this link: '+URL_PUZZLE;}
-};
--->
-const resultText2=()=>`I enjoyed playing SE Careers Structrual Crossword with words about STATICS, want to try? ${URL_PUZZLE}`;
-const inviteText2=()=>`Try this crossword about STATIC ANALYSIS terms. Press Start and see how fast you can solve it: ${URL_PUZZLE}`;
-document.getElementById('invite').onclick=async()=>{
-  const subject=mailSubject(),body=resultText2();
-  await copyText(body);
-  fallback.value=`Subject: ${subject}\n\n${body}`;fallback.hidden=false;
-  copiedEl.textContent='Attempting to opening your email app. If nothing opens, paste the text below into a new email.';
-  const a=document.createElement('a');
-  a.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  document.body.appendChild(a);a.click();a.remove();
-};
-
+}
 document.getElementById('check').onclick=()=>{
   let wrong=0,empty=0;
   for(const k in el){const [r,c]=k.split(',').map(Number);const v=val(r,c);const d=el[k].div;d.classList.remove('ok','bad');
@@ -281,7 +261,7 @@ document.getElementById('check').onclick=()=>{
 };
 document.getElementById('hint').onclick=()=>{
   if(!cur||!running)return;const [r,c]=cur;
-  if(val(r,c)!==SOL[r][c])penalty+=15000;
+  if(val(r,c)!==SOL[r][c])penalty+=10000;
   el[key(r,c)].inp.value=SOL[r][c];el[key(r,c)].div.classList.remove('bad');el[key(r,c)].div.classList.add('ok');
   timerEl.textContent=fmt(elapsed());updateDone();finishCheck();
 };
@@ -294,6 +274,7 @@ document.getElementById('reveal').onclick=()=>{
   if(!wasWon){timerEl.className='';msg.className='';msg.textContent='Answers revealed. No time recorded; press Restart to try again.';}
 };
 document.getElementById('clear').onclick=()=>{
+  if(running)carry=30000; // restarting mid-run costs 30s on the next attempt
   stopTimer();
   for(const k in el){el[k].inp.value='';el[k].div.classList.remove('ok','bad','w','a');}
   document.querySelectorAll('.c.w,.c.a').forEach(x=>x.classList.remove('w','a'));
